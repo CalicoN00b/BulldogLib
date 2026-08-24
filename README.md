@@ -8,6 +8,7 @@ This library relies on some vendordeps that must also be present in the root rob
 - Phoenix6
 - AdvantageKit
 - REVLib
+- WPILibNewCommands
 
 # Adding Repository as a Git Submodule
 
