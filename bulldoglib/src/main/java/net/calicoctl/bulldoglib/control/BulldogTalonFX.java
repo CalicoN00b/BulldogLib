@@ -146,6 +146,9 @@ public class BulldogTalonFX extends LoggableMotor {
   protected void update() {
     // If the logger DOES have a replay source, the logged values will be updated from the logs.
     if (!Logger.hasReplaySource()) {
+      StatusSignal.refreshAll(
+          appliedVoltage, supplyCurrent, position, velocity, rotorVelocity, tempurature);
+
       loggedAppliedVoltage = appliedVoltage.getValueAsDouble();
       loggedSupplyCurrent = supplyCurrent.getValueAsDouble();
       loggedPosition = position.getValueAsDouble();
