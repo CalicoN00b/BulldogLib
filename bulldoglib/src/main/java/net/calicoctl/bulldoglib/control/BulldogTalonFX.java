@@ -10,34 +10,32 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
-import net.calicoctl.bulldoglib.util.BulldogTunableNumber;
-
 import java.util.Objects;
-
+import net.calicoctl.bulldoglib.util.BulldogTunableNumber;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 /**
- * A wrapper class for {@link TalonFX}.
- * Uses the <a href="https://github.com/Mechanical-Advantage/AdvantageKit">AdvantageKit</a> library to log many aspects of the motor,
- * and will automatically alert the user if a motor becomes disconnected.
- * <p>
- * If tuning is enabled for this motor, allows tuning of PID and Feedforward.
+ * A wrapper class for {@link TalonFX}. Uses the <a
+ * href="https://github.com/Mechanical-Advantage/AdvantageKit">AdvantageKit</a> library to log many
+ * aspects of the motor, and will automatically alert the user if a motor becomes disconnected.
+ *
+ * <p>If tuning is enabled for this motor, allows tuning of PID and Feedforward.
  */
 public class BulldogTalonFX extends LoggableMotor {
 
-  /** 
-   * The backing motor of this BulldogTalonFX.
-   * Should only be accessed to control the motor in a way the library has not accounted for.
+  /**
+   * The backing motor of this BulldogTalonFX. Should only be accessed to control the motor in a way
+   * the library has not accounted for.
    */
   public final TalonFX motor;
+
   private final StatusSignal<Voltage> appliedVoltage;
   private final StatusSignal<Current> supplyCurrent;
   private final StatusSignal<Angle> position;
@@ -72,18 +70,20 @@ public class BulldogTalonFX extends LoggableMotor {
    * @param id The ID of the TalonFX.
    * @param name The name of the BulldogTalonFX.
    * @param config The configs to give to the TalonFX.
-   * @param enableTuning Whether or not to enable tuning of the motor.
-   *    If true, will allow tuning of PID and Feedforward values.
-   *    If false, will default to the PID and Feedforward values specified by the given config.
+   * @param enableTuning Whether or not to enable tuning of the motor. If true, will allow tuning of
+   *     PID and Feedforward values. If false, will default to the PID and Feedforward values
+   *     specified by the given config.
    * @throws IllegalArgumentException if the ID is not between [0, 62].
-   * @throws IllegalArgumentException if the name is null, empty, or contains only whitespace characters.
-   * @throws IllegalArgumentException if another device has already been registered with the same CAN ID or name.
+   * @throws IllegalArgumentException if the name is null, empty, or contains only whitespace
+   *     characters.
+   * @throws IllegalArgumentException if another device has already been registered with the same
+   *     CAN ID or name.
    * @throws NullPointerException if the config is null.
    */
   public BulldogTalonFX(int id, String name, TalonFXConfiguration config, boolean enableTuning) {
     super(name, id);
     super.setInputs(
-      new LoggableInputs() {
+        new LoggableInputs() {
           public void toLog(LogTable table) {
             table.put("AppliedVoltage", loggedAppliedVoltage);
             table.put("SupplyCurrent", loggedSupplyCurrent);
@@ -103,9 +103,8 @@ public class BulldogTalonFX extends LoggableMotor {
             loggedTempurature = table.get("Tempurature", 0);
             loggedConnected = table.get("Connected", false);
           }
-        }
-    );
-    
+        });
+
     if (config == null) {
       // If we got this far the motor has been registered, so we need to unregister it.
       BulldogDeviceManager.removeRegisteredMotor(id);
@@ -137,9 +136,11 @@ public class BulldogTalonFX extends LoggableMotor {
   }
 
   /**
-   * Updates and processes the inputs of the motor. Also will alert the user if the motor is disconnected.
-   * <p>
-   * Called periodically (every loop) as part of {@link BulldogDeviceManager#updateRegisteredDevices}.
+   * Updates and processes the inputs of the motor. Also will alert the user if the motor is
+   * disconnected.
+   *
+   * <p>Called periodically (every loop) as part of {@link
+   * BulldogDeviceManager#updateRegisteredDevices}.
    */
   @Override
   protected void update() {
@@ -157,51 +158,68 @@ public class BulldogTalonFX extends LoggableMotor {
     super.update();
 
     BulldogTunableNumber.ifChanged(
-      hashCode(),
-      (values) -> {
-        config.Slot0 = config.Slot0
-          .withKP(values[0])
-          .withKI(values[1])
-          .withKD(values[2])
-          .withKS(values[3])
-          .withKV(values[4])
-          .withKA(values[5])
-          .withKG(values[6]);
+        hashCode(),
+        (values) -> {
+          config.Slot0 =
+              config.Slot0.withKP(values[0])
+                  .withKI(values[1])
+                  .withKD(values[2])
+                  .withKS(values[3])
+                  .withKV(values[4])
+                  .withKA(values[5])
+                  .withKG(values[6]);
 
-        motor.getConfigurator().apply(config);
-      }, 
-      kP, kI, kD, kS, kV, kA, kG);
+          motor.getConfigurator().apply(config);
+        },
+        kP,
+        kI,
+        kD,
+        kS,
+        kV,
+        kA,
+        kG);
 
     disconnectedAlert.set(alertDebouncer.calculate(!loggedConnected));
   }
 
   /**
    * Creates a copy of this BulldogTalonFX with the applied Follower ControlRequest.
+   *
    * @param leaderID The ID of the motor to follow.
-   * @param opposeLeader {@code true} to oppose the output of the leader, {@code false} to align to the output of the leader.
+   * @param opposeLeader {@code true} to oppose the output of the leader, {@code false} to align to
+   *     the output of the leader.
    * @return A copy of this BulldogTalonFX, following the motor at the given ID.
-   * @throws IllegalArgumentException if the motor is trying to follow itself (i.e. leaderID equals the backing motor's ID).
+   * @throws IllegalArgumentException if the motor is trying to follow itself (i.e. leaderID equals
+   *     the backing motor's ID).
    */
   public BulldogTalonFX withLeader(int leaderID, boolean opposeLeader) {
-    if (leaderID == motor.getDeviceID()) throw new IllegalArgumentException("A motor cannot follow itself!");
-    motor.setControl(new Follower(leaderID, opposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
+    if (leaderID == motor.getDeviceID())
+      throw new IllegalArgumentException("A motor cannot follow itself!");
+    motor.setControl(
+        new Follower(
+            leaderID, opposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
     return this;
   }
 
   /**
    * Creates a copy of this BulldogTalonFX with the applied Follower ControlRequest.
+   *
    * @param leaderMotor The BulldogTalonFX to follow.
-   * @param opposeLeader {@code true} to oppose the output of the leader, {@code false} to align to the output of the leader.
+   * @param opposeLeader {@code true} to oppose the output of the leader, {@code false} to align to
+   *     the output of the leader.
    * @return A copy of this BulldogTalonFX, following the given BulldogTalonFX
    * @throws IllegalArgumentException if the motor is trying to follow itself.
    * @throws NullPointerException if trying to follow a null motor.
    */
   public BulldogTalonFX withLeader(BulldogTalonFX leaderMotor, boolean opposeLeader) {
-    return this.withLeader(Objects.requireNonNull(leaderMotor, "Cannot follow a null motor!").motor.getDeviceID(), opposeLeader);
+    return this.withLeader(
+        Objects.requireNonNull(leaderMotor, "Cannot follow a null motor!").motor.getDeviceID(),
+        opposeLeader);
   }
 
   /**
    * Creates a copy of this BulldogTalonFX with the applied NeutralMode config.
+   *
    * @param value {@code true} to enable brake mode, {@code false} to enable coast mode.
    * @return A copy of this BulldogTalonFX, with the desired NeutralMode config.
    */
@@ -213,17 +231,20 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Creates a copy of this BulldogTalonFX with the applied InvertedMode config.
+   *
    * @param value {@code true} for Clockwise_Positive, {@code false} for CounterClockwise_Postive.
    * @return A copy of this BulldogTalonFX, with the desired InvertedMode config.
    */
   public BulldogTalonFX withClockwisePositive(boolean value) {
-    config.MotorOutput.Inverted = value ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    config.MotorOutput.Inverted =
+        value ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     motor.getConfigurator().apply(config);
     return this;
   }
 
   /**
    * Set the speed of the motor.
+   *
    * @param output The speed to set. Should be between [-1.0, 1.0].
    * @see TalonFX#set(double)
    */
@@ -233,15 +254,14 @@ public class BulldogTalonFX extends LoggableMotor {
     motor.set(output);
   }
 
-  /**
-   * Requests neutral output of the motor.
-   */
+  /** Requests neutral output of the motor. */
   public void stop() {
     setControl(new NeutralOut());
   }
 
   /**
    * Control the motor with the given ControlRequest.
+   *
    * @param control The ControlRequest to pass to the motor.
    * @throws NullPointerException if trying to follow a null ControlRequest.
    * @see TalonFX#setControl(ControlRequest)
@@ -252,6 +272,7 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Resets the motor's position to the given value.
+   *
    * @param position The angle to reset the motor to. Will be converted to Rotations.
    * @throws NullPointerException if trying to reset to a null position.
    * @see TalonFX#setPosition(Angle)
@@ -262,6 +283,7 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Resets the motor's position to the given value.
+   *
    * @param position The position to reset the motor to, in Rotations.
    * @see TalonFX#setPosition(Angle)
    */
@@ -271,6 +293,7 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Gets the applied voltage to the motor.
+   *
    * @return The applied voltage, in Volts.
    */
   public double getAppliedVoltage() {
@@ -279,6 +302,7 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Gets the supply current of the motor.
+   *
    * @return The supply current, in Amps.
    */
   public double getSupplyCurrent() {
@@ -286,8 +310,9 @@ public class BulldogTalonFX extends LoggableMotor {
   }
 
   /**
-   * Gets the position of the mechanism.
-   * This value IS affected by RotorToSensorRatio and SensorToMechanismRatio configs applied to the backing motor.
+   * Gets the position of the mechanism. This value IS affected by RotorToSensorRatio and
+   * SensorToMechanismRatio configs applied to the backing motor.
+   *
    * @return The position, in Rotations.
    */
   public double getMechanismPosition() {
@@ -295,8 +320,9 @@ public class BulldogTalonFX extends LoggableMotor {
   }
 
   /**
-   * Gets the velocity of the mechanism.
-   * This value IS affected by RotorToSensorRatio and SensorToMechanismRatio configs applied to the backing motor.
+   * Gets the velocity of the mechanism. This value IS affected by RotorToSensorRatio and
+   * SensorToMechanismRatio configs applied to the backing motor.
+   *
    * @return The velocity, in Rotations per Second.
    */
   public double getMechanismVelocity() {
@@ -304,8 +330,9 @@ public class BulldogTalonFX extends LoggableMotor {
   }
 
   /**
-   * Gets the velocity of the motor's rotor.
-   * This value is NOT affected by RotorToSensorRatio and SensorToMechanismRatio configs applied to the backing motor.
+   * Gets the velocity of the motor's rotor. This value is NOT affected by RotorToSensorRatio and
+   * SensorToMechanismRatio configs applied to the backing motor.
+   *
    * @return The rotor velocity, in Rotations per Second.
    */
   public double getRotorVelocity() {
@@ -314,6 +341,7 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Gets the tempurature of the motor.
+   *
    * @return The tempurature, in Celsius.
    */
   public double getTempurature() {
@@ -322,10 +350,10 @@ public class BulldogTalonFX extends LoggableMotor {
 
   /**
    * Returns whether the motor is connected to the robot.
+   *
    * @return {@code true} if the motor is connected, {@code false} otherwise.
    */
   public boolean isConnected() {
     return loggedConnected;
   }
-
 }
