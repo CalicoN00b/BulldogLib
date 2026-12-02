@@ -220,6 +220,17 @@ public class BulldogTalonFX extends LoggableMotor {
         opposeLeader);
   }
 
+  public BulldogTalonFX withFollower(BulldogTalonFX followerMotor, boolean opposeLeader) {
+    if (followerMotor == null) throw new NullPointerException("Cannot follower a null motor!");
+    if (followerMotor.equals(this))
+      throw new IllegalArgumentException("A motor cannot follow itself!");
+    followerMotor.motor.setControl(
+        new Follower(
+            this.getID(),
+            opposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
+    return this;
+  }
+
   /**
    * Creates a copy of this BulldogTalonFX with the applied NeutralMode config.
    *
@@ -358,5 +369,11 @@ public class BulldogTalonFX extends LoggableMotor {
    */
   public boolean isConnected() {
     return loggedConnected;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (!(other instanceof BulldogTalonFX)) return false;
+    return super.equals(other);
   }
 }

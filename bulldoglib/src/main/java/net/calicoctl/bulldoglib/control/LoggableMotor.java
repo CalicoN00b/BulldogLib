@@ -77,4 +77,17 @@ public class LoggableMotor {
           "Cannot update inputs of a LoggableMotor if it has not been given inputs yet");
     Logger.processInputs("Motors/" + name, inputs);
   }
+
+  @Override
+  public boolean equals(Object other) {
+    if (other instanceof LoggableMotor) {
+      LoggableMotor otherLM = (LoggableMotor) other;
+
+      return this.name.equals(otherLM.name)
+          && this.id == otherLM.id
+          && this.inputs.equals(otherLM.inputs);
+    }
+
+    return false;
+  }
 }

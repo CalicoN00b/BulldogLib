@@ -222,6 +222,24 @@ public class BulldogSparkMax extends LoggableMotor {
   }
 
   /**
+   * Creates a copy of this BulldogSparkMax with the Follower config applied to the {@code
+   * followerMotor} backing motor
+   *
+   * @param followerMotor The BulldogSparkMax that follows this BulldogSparkMax.
+   * @param opposeLeader Whether the follower BulldogSparkMax will oppose this BulldogSparkMax.
+   * @return A copy of this BulldogSparkMax, with another motor following it.
+   */
+  public BulldogSparkMax withFollower(BulldogSparkMax followerMotor, boolean opposeLeader) {
+    if (followerMotor == null) throw new NullPointerException("Cannot follow a null motor!");
+    if (followerMotor.equals(this))
+      throw new IllegalArgumentException("A motor cannot follow itself!");
+    followerMotor.config.follow(this.getID(), opposeLeader);
+    followerMotor.motor.configure(
+        followerMotor.config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    return this;
+  }
+
+  /**
    * Creates a copy of this BulldogSparkMax with the applied IdleMode config.
    *
    * @param value {@code true} to enable brake mode, {@code false} to enable coast mode.
@@ -331,5 +349,11 @@ public class BulldogSparkMax extends LoggableMotor {
    */
   public boolean hasActiveFault() {
     return loggedHasActiveFault;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (!(other instanceof BulldogSparkMax)) return false;
+    return super.equals(other);
   }
 }
