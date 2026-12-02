@@ -202,6 +202,7 @@ public class BulldogSparkFlex extends LoggableMotor {
     if (leaderID == motor.getDeviceId())
       throw new IllegalArgumentException("A motor cannot follow itself!");
     config.follow(leaderID, opposeLeader);
+    motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     return this;
   }
 
@@ -228,6 +229,7 @@ public class BulldogSparkFlex extends LoggableMotor {
    */
   public BulldogSparkFlex withBrakeMode(boolean value) {
     config.idleMode(value ? IdleMode.kBrake : IdleMode.kCoast);
+    motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     return this;
   }
 
@@ -239,6 +241,7 @@ public class BulldogSparkFlex extends LoggableMotor {
    */
   public BulldogSparkFlex withInverted(boolean value) {
     config.inverted(value);
+    motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     return this;
   }
 
